@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lilla notjakten</title>
+<meta name="description" content="Ett notläsningsspel för barn: lär dig noterna och musiktecknen en i taget med Noto-ugglan. Nivåer i G-klav, F-klav och notvärden, pauser, punkterade noter, förtecken, dynamik och taktarter – och bossar!">
+<meta name="theme-color" content="#7dd3fc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notjakten">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --bg1:#7dd3fc;--bg2:#c4b5fd;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;
+  --pri:#f97316;--pri2:#ea580c;--ok:#22c55e;--bad:#ef4444;
+  --treble:#3b82f6;--bass:#a855f7;--mix:#ec4899}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font:17px/1.4 "Baloo 2",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;user-select:none;-webkit-user-select:none;overflow-x:clip}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--pri);outline-offset:3px}
+.screen{display:none;max-width:980px;margin:0 auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;flex-direction:column}
+.screen.active{display:flex}
+.card{background:var(--card);border-radius:24px;box-shadow:0 8px 0 rgba(30,27,75,.12),0 12px 30px rgba(30,27,75,.15);padding:20px}
+.btn{background:var(--pri);color:#fff;font-weight:800;font-size:1.3rem;padding:12px 28px;border-radius:18px;box-shadow:0 6px 0 var(--pri2);min-height:48px;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pri2)}
+.btn.ghost{background:#e0e7ff;color:var(--ink);box-shadow:0 6px 0 #a5b4fc}
+.btn.small{font-size:1rem;padding:8px 16px;border-radius:14px;min-height:44px}
+h1{font-size:clamp(2.4rem,8vw,4rem);margin:0;line-height:1.05;font-weight:800;color:#fff;text-shadow:0 4px 0 #6d28d9}
+h1 small{display:block;font-size:.45em;text-shadow:0 3px 0 #6d28d9}
+h2{margin:0 0 8px;font-weight:800;line-height:1.1}
+
+/* Start */
+#start{align-items:center;justify-content:center;text-align:center;gap:14px}
+.mascot{font-size:5rem;line-height:1;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+.bubble{position:relative;background:#fff;border-radius:20px;padding:12px 18px;font-size:1.2rem;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.08);max-width:520px}
+.bubble:after{content:"";position:absolute;left:50%;top:-12px;border:12px solid transparent;border-top:0;border-bottom-color:#fff;transform:translateX(-50%)}
+.profile{display:flex;flex-direction:column;gap:12px;align-items:center;width:min(540px,100%)}
+#nameInput{font:inherit;font-size:1.4rem;padding:10px 16px;border-radius:16px;border:3px solid #c7d2fe;text-align:center;width:min(320px,100%);outline:none}
+#nameInput:focus{border-color:var(--pri)}
+.label{font-weight:800;font-size:1.1rem}
+.avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}
+@media(max-width:440px){.avatars{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.avatars button{font-size:2.3rem;line-height:1;aspect-ratio:1;border-radius:18px;background:#f1f5f9;border:4px solid transparent;transition:transform .1s}
+.avatars button[aria-pressed=true]{background:#fff7ed;border-color:var(--pri);transform:scale(1.08)}
+
+/* Map */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.topbar .row{flex-wrap:nowrap;gap:8px;flex:none}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:1.1rem;box-shadow:0 4px 0 rgba(0,0,0,.08);display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+#hello{display:block;overflow:hidden;text-overflow:ellipsis;min-height:44px}
+.world{margin-bottom:16px}
+.world h2{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18);font-size:1.6rem}
+.card.world h2{color:var(--ink);text-shadow:none}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.lvl{background:#fff;border-radius:20px;padding:14px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.1);position:relative;transition:transform .1s;border:4px solid transparent;display:flex;flex-direction:column}
+.lvl:hover{transform:translateY(-3px)}
+.lvl .num{align-self:flex-start;font-size:.95rem;font-weight:800;color:#fff;border-radius:10px;padding:0 10px}
+.lvl .name{font-size:1.25rem;font-weight:800;margin-top:4px;line-height:1.1}
+.lvl .desc{color:var(--muted);font-size:.95rem;line-height:1.2;margin-top:2px}
+.lvl .stars{font-size:1.4rem;margin-top:6px;letter-spacing:2px}
+.lvl>span{display:block}
+.lvl.locked{opacity:.55;filter:grayscale(.8)}
+.lvl.locked:after{content:"🔒";position:absolute;right:12px;top:10px;font-size:1.6rem}
+.lvl.bossLvl{border-color:#fca5a5;background:linear-gradient(135deg,#fff,#fee2e2)}
+.lvl.repLvl{border-color:#86efac;background:linear-gradient(135deg,#fff,#dcfce7)}
+.stickers{display:flex;flex-wrap:wrap;gap:8px;font-size:2.2rem}
+.stickers span{width:56px;height:56px;display:grid;place-items:center;background:#f1f5f9;border-radius:16px}
+.stickers span.no{filter:grayscale(1) opacity(.25)}
+.small{font-size:.95rem;color:var(--muted)}
+
+/* Game */
+#game,#boss{gap:12px}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.progress{flex:1;height:20px;background:rgba(255,255,255,.6);border-radius:999px;overflow:hidden;min-width:40px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#fde047,#f97316);border-radius:999px;transition:width .3s}
+.streak{font-weight:800;font-size:1.15rem;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2);white-space:nowrap}
+.streak.hot{animation:pulse .5s}
+@keyframes pulse{50%{transform:scale(1.3)}}
+.stage{display:flex;gap:12px;align-items:stretch}
+.staffCard{flex:1;position:relative;padding:8px;display:flex;align-items:center;justify-content:center;min-height:220px}
+#staff{width:100%;max-width:520px;height:auto;display:block}
+.coach{width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.coach .mascot{font-size:4rem}
+.coach .bubble{font-size:1.1rem;min-height:70px;display:flex;align-items:center;justify-content:center}
+.bigName{position:absolute;right:18px;top:10px;font-size:3.4rem;font-weight:800;color:var(--ok);opacity:0;pointer-events:none}
+.bigName.show{animation:pop .7s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:translateY(-20px)}}
+.hint{background:#fef9c3;border-radius:16px;padding:8px 14px;font-weight:700;font-size:1.05rem;display:none;text-align:center}
+.hint.show{display:block}
+.hint b{color:#c2410c}
+.note-in{animation:noteIn .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes noteIn{from{transform:translateX(120px);opacity:0}}
+.note-bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(max-width:680px){
+  .stage{flex-direction:column-reverse}
+  .coach{width:100%;flex-direction:row}
+  .coach .mascot{font-size:3rem}
+  .coach .bubble{flex:1;min-height:0}
+  .coach .bubble:after{display:none}
+  .staffCard{min-height:180px}
+}
+
+/* Svarsknappar */
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:#1e1b4b;border-radius:22px;padding:12px;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+@media(max-width:520px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.choices button{font-size:clamp(2.4rem,8vw,3.4rem);font-weight:800;line-height:1;min-height:clamp(84px,18vw,120px);border-radius:18px;background:linear-gradient(#fff,#f1f5f9);box-shadow:0 6px 0 #94a3b8;position:relative;transition:transform .08s}
+.choices button small{position:absolute;left:10px;top:6px;font-size:.8rem;color:#94a3b8}
+.choices button:active{transform:translateY(4px);box-shadow:0 2px 0 #94a3b8}
+.choices button.good{background:#86efac}
+.choices button.bad{background:#fca5a5;animation:shake .35s}
+.choices button.glow{background:#fde047;animation:glow 1s infinite}
+.choices button.used{opacity:.45}
+@keyframes glow{50%{background:#fef9c3}}
+.choices button.word{font-size:clamp(1.05rem,3.6vw,1.45rem);line-height:1.1;padding:18px 6px 8px;hyphens:manual}
+.ask{position:absolute;left:14px;top:10px;font-weight:800;font-size:1.05rem;background:#ede9fe;color:#5b21b6;border-radius:12px;padding:2px 12px}
+.bigName.long{font-size:2rem}
+
+/* Boss */
+.bossHud{flex:1;display:flex;flex-direction:column;gap:2px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2);overflow:hidden}
+.bossHud span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bossHud .progress{flex:none;height:16px}
+.hp>div{background:linear-gradient(90deg,#ef4444,#f97316);width:100%}
+.arena{position:relative;padding:0;overflow:hidden;background:linear-gradient(#e0f2fe,#f0fdf4 80%,#bbf7d0)}
+#bossSvg{display:block;width:100%;height:auto}
+.bossSays{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:4px 12px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.1);opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.bossSays.show{opacity:1}
+.intro{position:absolute;inset:0;background:rgba(255,255,255,.96);display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:12px 16px;gap:4px;z-index:3;overflow-y:auto}
+.intro .mascot{font-size:clamp(2.6rem,9vh,4.4rem)}
+.intro p{margin:0;font-weight:600;max-width:460px;line-height:1.3}
+.intro .btn{margin-top:6px;flex:none}
+.arena.introOn .intro{position:static;padding:22px 16px 24px;gap:8px}
+.arena.introOn #bossSvg,.arena.introOn .bossSays{display:none}
+.choices:empty{display:none}
+
+/* Result */
+#result{align-items:center;justify-content:center;text-align:center}
+#result .card{max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center}
+.bigStars{font-size:4rem;letter-spacing:6px}
+.bigStars span{display:inline-block;opacity:.2;filter:grayscale(1);transform:scale(.6);transition:all .4s cubic-bezier(.2,1.6,.5,1)}
+.bigStars span.on{opacity:1;filter:none;transform:scale(1)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stat{background:#f1f5f9;border-radius:16px;padding:8px 14px;font-weight:800}
+.stat small{display:block;color:var(--muted);font-weight:600}
+.newSticker{font-size:1.2rem;font-weight:800;background:#fef3c7;border-radius:16px;padding:8px 16px;display:none}
+.newSticker.show{display:block;animation:pulse .6s}
+.resInfo{font-weight:700;color:#c2410c;max-width:420px}
+.resInfo:empty{display:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* Settings */
+.modal{position:fixed;inset:0;background:rgba(30,27,75,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.show{display:flex}
+.modal .card{max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;font-weight:700}
+.modal label{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
+.modal input{width:24px;height:24px;accent-color:var(--pri)}
+.confetti{position:fixed;top:-20px;width:12px;height:16px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section id="start" class="screen active">
+  <h1>Lilla notjakten<small>med Noto-ugglan</small></h1>
+  <div class="mascot" id="startFace">🦉</div>
+  <div class="bubble" id="startBubble">Hej! Jag är Noto-ugglan. Vad heter du?</div>
+  <form class="profile card" id="profileForm">
+    <label class="label" for="nameInput">Ditt namn</label>
+    <input id="nameInput" maxlength="16" placeholder="Skriv ditt namn" autocomplete="off">
+    <div class="label" id="avLabel">Välj din figur</div>
+    <div class="avatars" id="avatars" role="group" aria-labelledby="avLabel"></div>
+    <button class="btn" id="startBtn" type="submit">Kör! 🚀</button>
+  </form>
+</section>
+
+<!-- MAP -->
+<section id="map" class="screen">
+  <div class="topbar">
+    <button class="pill" id="hello" title="Byt namn eller figur">🦉 Hej!</button>
+    <div class="row">
+      <div class="pill">⭐ <span id="totalStars">0</span></div>
+      <div class="pill">🏆 <span id="totalPoints">0</span></div>
+      <button class="btn small ghost" id="settingsBtn" aria-label="Inställningar">⚙️</button>
+    </div>
+  </div>
+  <div id="worlds"></div>
+  <div class="card world">
+    <h2>Dina klistermärken</h2>
+    <div class="small" style="margin-bottom:8px">Du får ett nytt klistermärke för varannan stjärna du samlar!</div>
+    <div class="stickers" id="stickers"></div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <div class="hud">
+    <button class="btn small ghost" id="quitBtn" aria-label="Avsluta">✖</button>
+    <div class="progress"><div id="progBar"></div></div>
+    <div class="streak" id="streak">&nbsp;</div>
+    <div class="pill">🏆 <span id="score">0</span></div>
+  </div>
+  <div class="stage">
+    <div class="card staffCard">
+      <div class="ask" id="ask">Vilken not?</div>
+      <svg id="staff" viewBox="0 0 400 250" aria-label="Notsystem"></svg>
+      <div class="bigName" id="bigName">C</div>
+    </div>
+    <div class="coach">
+      <div class="mascot" id="coachFace">🦉</div>
+      <div class="bubble" id="coachSays">Vilken not är det här?</div>
+    </div>
+  </div>
+  <div class="hint" id="hint"></div>
+  <div class="choices" id="choices"></div>
+</section>
+
+<!-- BOSS -->
+<section id="boss" class="screen">
+  <div class="hud">
+    <button class="btn small ghost" id="bossQuit" aria-label="Avsluta">✖</button>
+    <div class="bossHud"><span id="bossName">Boss</span><div class="progress hp"><div id="bossHp"></div></div></div>
+    <div class="pill" id="hearts">❤️</div>
+  </div>
+  <div class="card arena introOn" id="arena">
+    <svg id="bossSvg" viewBox="0 0 900 380" aria-label="Notsystem där noterna glider fram"></svg>
+    <div class="bossSays" id="bossSays"></div>
+    <div class="intro" id="bossIntro">
+      <div class="mascot" id="introFace">🦊</div>
+      <h2 id="introTitle">Boss!</h2>
+      <p id="introStory"></p>
+      <p class="small">Bossen skickar noter och tecken mot dig. Tryck på rätt svar innan de hinner fram, så studsar de tillbaka! Fel svar kostar ett hjärta ❤️</p>
+      <button class="btn" id="bossGo">Till attack! ⚔️</button>
+    </div>
+  </div>
+  <div class="choices" id="bossChoices"></div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="screen">
+  <div class="card">
+    <div class="mascot" id="resFace">🦉</div>
+    <h2 id="resTitle">Bra jobbat!</h2>
+    <div class="bigStars" id="resStars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+    <div class="stats" id="resStats"></div>
+    <div class="newSticker" id="newSticker"></div>
+    <div class="resInfo" id="resInfo"></div>
+    <div class="row">
+      <button class="btn ghost" id="againBtn">Igen 🔁</button>
+      <button class="btn" id="nextBtn">Nästa ➜</button>
+    </div>
+    <button class="btn small ghost" id="mapBtn">Till kartan 🗺️</button>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<div class="modal" id="settingsModal">
+  <div class="card">
+    <h2>Inställningar</h2>
+    <label><input type="checkbox" id="optSound"> Ljud</label>
+    <div class="row" style="justify-content:space-between">
+      <button class="btn small ghost" id="resetBtn">Nollställ allt</button>
+      <button class="btn small" id="closeSettings">Klar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- Data ---------- */
+const LET="CDEFGAB", SV="CDEFGAH", SEMI=[0,2,4,5,7,9,11];
+const parse=s=>({i:LET.indexOf(s[0]),o:+s.slice(1)});
+const dia=n=>n.o*7+n.i;
+const fromDia=d=>({i:((d%7)+7)%7,o:Math.floor(d/7)});
+const midi=n=>(n.o+1)*12+SEMI[n.i];
+const SH="­";   // mjukt bindestreck så att långa ord kan delas snyggt på knapparna
+
+const AVATARS=["🐱","🐶","🐰","🐼","🦁","🐸","🐧","🐻","🦄","🐯","🐨","🐵"];
+
+// Alla tecken och notvärden som är för stora ord för en enda bokstav
+const ALLSYM=["hel","halv","fj","att","att2","sext","hp","halvp","fjp","attp","phalv","pfj","kors","bf","ater","fis","cis","gis","bnot","ess","ass","pp","p","f","ff","t2","t3","t4","takt","slut","repris","fermat"];
+const SYMS=["hel","halv","fj","att","att2","hp","halvp","fjp","attp","kors","bf","ater","pp","p","f","ff","takt","slut","repris","fermat"];
+
+const WORLDS=[
+  {key:"treble",name:"🎼 G-klaven",color:"var(--treble)",levels:[
+    {id:"g1",name:"Mitten-C och D",desc:"Bara två noter att lära sig!",clef:"treble",lo:"C4",hi:"D4"},
+    {id:"g2",name:"C D E",desc:"Nu kommer E med",clef:"treble",lo:"C4",hi:"E4"},
+    {id:"g3",name:"Fem fingrar",desc:"C D E F G",clef:"treble",lo:"C4",hi:"G4"},
+    {id:"gr1",name:"Repetition 🔁",desc:"C till G igen – ingen brådska!",clef:"treble",lo:"C4",hi:"G4",count:10,rep:true},
+    {id:"gm",name:"Musen Pip 🐭",desc:"Pip har knyckt de fem första noterna!",clef:"treble",lo:"C4",hi:"G4",boss:"pip",hp:6},
+    {id:"g4",name:"Upp till C",desc:"Hela oktaven, från C till C",clef:"treble",lo:"C4",hi:"C5"},
+    {id:"g5",name:"Linjerna",desc:"E G H D F – En Glad Hund Dansar Fint",clef:"treble",notes:["E4","G4","B4","D5","F5"]},
+    {id:"g6",name:"Mellanrummen",desc:"F A C E – Fyra Apor Cyklar Ensamma",clef:"treble",notes:["F4","A4","C5","E5"]},
+    {id:"gr2",name:"Stora repetitionen 🔁",desc:"Allt i G-klaven hittills",clef:"treble",lo:"C4",hi:"F5",count:12,rep:true},
+    {id:"gb",name:"Räven Rufus 🦊",desc:"Räven skickar noter mot dig – skicka tillbaka dem!",clef:"treble",lo:"C4",hi:"G5",boss:"rufus"},
+  ]},
+  {key:"bass",name:"𝄢 F-klaven",color:"var(--bass)",levels:[
+    {id:"f1",name:"Mitten-C och H",desc:"Två noter, nu i basen",clef:"bass",lo:"B3",hi:"C4"},
+    {id:"f2",name:"A H C",desc:"Nu kommer A med",clef:"bass",lo:"A3",hi:"C4"},
+    {id:"f3",name:"Fem fingrar",desc:"F G A H C",clef:"bass",lo:"F3",hi:"C4"},
+    {id:"fr1",name:"Repetition 🔁",desc:"F till C igen – ingen brådska!",clef:"bass",lo:"F3",hi:"C4",count:10,rep:true},
+    {id:"fm",name:"Krabban Klo 🦀",desc:"Klo nyper åt sig basnoterna runt mitten-C!",clef:"bass",lo:"F3",hi:"C4",boss:"klo",hp:6},
+    {id:"f4",name:"Ner till C",desc:"Hela oktaven, från C ner till C",clef:"bass",lo:"C3",hi:"C4"},
+    {id:"f5",name:"Linjerna",desc:"G H D F A – Glada Hundar Dricker Fanta Alltid",clef:"bass",notes:["G2","B2","D3","F3","A3"]},
+    {id:"f6",name:"Mellanrummen",desc:"A C E G – Alla Cyklar Eller Går",clef:"bass",notes:["A2","C3","E3","G3"]},
+    {id:"fr2",name:"Stora repetitionen 🔁",desc:"Allt i F-klaven hittills",clef:"bass",lo:"G2",hi:"C4",count:12,rep:true},
+    {id:"fb",name:"Sälen Sigge 🦭",desc:"Sälen jonglerar med basnoterna – ta tillbaka dem!",clef:"bass",lo:"G2",hi:"C4",boss:"sigge"},
+  ]},
+  {key:"sym",name:"🎵 Notvärden och tecken",color:"#0d9488",levels:[
+    {id:"s1",name:"Hel, halv och fjärdedel",desc:"Vad heter noterna?",items:["hel","halv","fj"],quiz:"name"},
+    {id:"s2",name:"Hur långa är de?",desc:"Räkna slagen: 4, 2 eller 1",items:["hel","halv","fj"],quiz:"beats"},
+    {id:"s3",name:"Åttondelar",desc:"Noter med flaggor och balkar",items:["fj","att","att2","sext"],quiz:"name"},
+    {id:"s4",name:"Pauser",desc:"När musiken är tyst en stund",items:["hp","halvp","fjp","attp"],quiz:"name"},
+    {id:"sb1",name:"Ekorren Nötta 🐿️",desc:"Nötta kastar noter och pauser – vad heter de och hur långa är de?",items:["hel","halv","fj","att","att2","hp","halvp","fjp","attp"],quiz:"mix",boss:"notta",hp:6},
+    {id:"sr1",name:"Repetition 🔁",desc:"Noter och pauser blandat – ingen brådska!",items:["hel","halv","fj","att","att2","hp","halvp","fjp","attp"],quiz:"name",count:10,rep:true},
+    {id:"s5",name:"Räkna slagen",desc:"Hur långa är noterna och pauserna?",items:["hel","halv","fj","att","att2","hp","halvp","fjp"],quiz:"beats"},
+    {id:"s6",name:"Punkterade noter",desc:"Pricken gör noten längre",items:["phalv","pfj","halv","fj"],quiz:"beats"},
+    {id:"s7",name:"Förtecken",desc:"♯ ♭ och ♮",items:["kors","bf","ater"],quiz:"name"},
+    {id:"sb2",name:"Papegojan Polly 🦜",desc:"Polly härmar allt – punkterade noter, pauser och förtecken!",items:["halv","fj","att2","hp","halvp","fjp","phalv","pfj","kors","bf","ater"],quiz:"mix",boss:"polly",hp:6},
+    {id:"s8",name:"Noter med förtecken",desc:"Fiss, Ciss, B och Ess",items:["fis","cis","gis","bnot","ess","ass"],quiz:"name"},
+    {id:"s9",name:"Starkt och svagt",desc:"p betyder svagt, f betyder starkt",items:["pp","p","f","ff"],quiz:"name",ask:"Hur ska du spela?"},
+    {id:"s10",name:"Taktarter",desc:"Siffrorna i början av låten",items:["t2","t3","t4"],quiz:"beats",ask:"Hur många slag per takt?",labels:["2 slag","3 slag","4 slag","6 slag"]},
+    {id:"s11",name:"Fler tecken",desc:"Taktstreck, repris och fermat",items:["takt","slut","repris","fermat"],quiz:"name"},
+    {id:"sb3",name:"Draken Dunder 🐉",desc:"Dunder spelar ALLTID fortissimo – lär honom tecknen!",items:["fis","cis","bnot","ess","pp","p","f","ff","t2","t3","t4","takt","slut","repris","fermat"],quiz:"mix",boss:"dunder",hp:7},
+    {id:"sr2",name:"Stora repetitionen 🔁",desc:"Alla tecken du lärt dig",items:SYMS,quiz:"name",count:12,rep:true},
+    {id:"sb",name:"Bläckfisken Bläcka 🐙",desc:"Bläcka sprutar tecken – vad heter de?",items:SYMS,quiz:"name",boss:"blacka"},
+  ]},
+  {key:"mix",name:"🏆 Båda klaverna",color:"var(--mix)",levels:[
+    {id:"m1",name:"Runt mitten-C",desc:"G-klav och F-klav blandat",parts:[["treble","C4","G4"],["bass","F3","C4"]]},
+    {id:"m2",name:"Allt blandat",desc:"Alla noter du kan – för proffs!",parts:[["treble","C4","G5"],["bass","G2","C4"]],count:12},
+    {id:"mb",name:"Krokodilen Kroko 🐊",desc:"Mästarbossen: noter i båda klaverna!",parts:[["treble","C4","G5"],["bass","G2","C4"]],boss:"kroko"},
+  ]},
+];
+const ALL=WORLDS.flatMap(w=>w.levels.map(l=>({...l,color:w.color})));
+const PER_ROUND=8, NEED=2;
+const STICKERS=["🐶","🦖","🚀","🐙","🦄","⚽","🍕","🐉","🦈","🎸","🏎️","🦁","🌈","👑","🐼","🤖","🦊","🎹","🐸","🦋","🐳","🍦","🎺","🛸","🥁","🎻","🪇","🎷"];
+const PRAISE=["Snyggt!","Grymt!","Rätt! 🎉","Wow!","Du är en notdetektiv! 🔍","Klockrent!","Toppen!","Helt rätt! 💪","Perfekt!","Du är ju ett proffs!"];
+const STREAK_MSG={3:"3 i rad! Nu går det undan! 🔥",5:"5 i rad! Helt otroligt! 🔥🔥",8:"8 i rad! Du är en notmaskin! 🤖",10:"10 i rad! Legendariskt! 👑"};
+const OOPS=["Nästan! Testa igen 😊","Ingen fara – försök igen!","Hmm, titta en gång till 👀","Bra försök! Prova en annan"];
+
+/* ---------- Save ---------- */
+const KEY="lilla-notjakten-v1";
+let save={name:"",avatar:"",stars:{},points:0,settings:{sound:true}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,settings:{...save.settings,...(s.settings||{})}}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
+const stickersFor=s=>Math.min(STICKERS.length,Math.floor(s/2));
+const me=()=>save.avatar||"🐱";
+
+/* ---------- Ljud ---------- */
+let ac=null;
+function actx(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();return ac}
+function tone(f,dur=1.2,vol=.25,type="triangle",when=0){
+  if(!save.settings.sound)return;const c=actx();if(!c)return;
+  const t=c.currentTime+when,g=c.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(c.destination);
+  [[type,1,1],["sine",2,.3]].forEach(([ty,mul,v])=>{const o=c.createOscillator(),gg=c.createGain();o.type=ty;o.frequency.value=f*mul;gg.gain.value=v;o.connect(gg);gg.connect(g);o.start(t);o.stop(t+dur)});
+}
+const mfreq=m=>440*2**((m-69)/12);
+const playMidi=(m,dur=1.4,vol=.22)=>tone(mfreq(m),dur,vol);
+const sndGood=()=>[0,4,7].forEach((s,k)=>tone(mfreq(84+s),.35,.12,"sine",k*.07));
+const sndBad=()=>tone(180,.25,.12,"sine");
+const sndWin=()=>[0,4,7,12,7,12].forEach((s,k)=>tone(mfreq(72+s),.5,.15,"triangle",k*.13));
+const BEAT=.42;   // sekunder per slag när ett notvärde spelas upp
+function rhythm(list){let t=0;list.forEach(b=>{tone(mfreq(69),Math.max(.15,b*BEAT*.95),.22,"triangle",t);t+=b*BEAT})}
+function ticks(n){for(let k=0;k<n;k++)tone(k?1200:1600,.08,.12,"square",k*BEAT)}
+
+/* ---------- Hjälpfunktioner ---------- */
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const plain=s=>s.replaceAll(SH,"");
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));window.scrollTo(0,0)}
+function confetti(n=80){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cols=["#f97316","#facc15","#22c55e","#3b82f6","#a855f7","#ec4899"];
+  for(let k=0;k<n;k++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(cols);
+    d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=Math.random()*.6+"s";d.style.borderRadius=Math.random()<.5?"50%":"3px";
+    document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+}
+
+/* ---------- Start: namn och figur ---------- */
+let chosen=save.avatar||AVATARS[0];
+function renderAvatars(){
+  $("avatars").innerHTML=AVATARS.map(a=>`<button type="button" data-a="${a}" aria-pressed="${a===chosen}" aria-label="Figur ${a}">${a}</button>`).join("");
+}
+$("avatars").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;chosen=b.dataset.a;renderAvatars();$("startFace").textContent=chosen;
+  $("startBubble").textContent=pick(["Vilken fin figur!","Bra val!","Den är jättefin!"])+" Tryck på Kör när du är redo."});
+function openStart(){
+  $("nameInput").value=save.name||"";chosen=save.avatar||AVATARS[0];renderAvatars();
+  $("startFace").textContent=save.avatar||"🦉";
+  $("startBubble").textContent=save.name?`Välkommen tillbaka, ${save.name}! Vill du byta namn eller figur?`:"Hej! Jag är Noto-ugglan. Vad heter du? Välj sedan en figur som får jaga noter med dig!";
+  show("start");
+}
+$("profileForm").addEventListener("submit",e=>{
+  e.preventDefault();actx();
+  const n=$("nameInput").value.trim();
+  if(!n){$("startFace").textContent="🦉";$("startBubble").textContent="Skriv ditt namn först, så vet jag vem jag spelar med 😊";$("nameInput").focus();return}
+  save.name=n;save.avatar=chosen;persist();renderMap();show("map");
+});
+$("hello").onclick=openStart;
+
+/* ---------- Karta ---------- */
+let UNLOCK_ALL=/lasupp/.test(location.hash);
+addEventListener("hashchange",()=>{UNLOCK_ALL=/lasupp/.test(location.hash);if($("map").classList.contains("active"))renderMap()});
+const worldOf=lv=>WORLDS.find(w=>w.levels.some(l=>l.id===lv.id));
+// Lektionerna mellan förra bossen och den här
+function bossPrereqs(lv){const ls=worldOf(lv).levels,i=ls.findIndex(l=>l.id===lv.id);let a=i;while(a>0&&!ls[a-1].boss)a--;return ls.slice(a,i)}
+const nextBoss=lv=>{const ls=worldOf(lv).levels;return ls.slice(ls.findIndex(l=>l.id===lv.id)).find(l=>l.boss)};
+const bossMissing=lv=>bossPrereqs(lv).filter(l=>(save.stars[l.id]||0)<NEED);
+function unlocked(lv){
+  if(UNLOCK_ALL||save.stars[lv.id]!=null)return true;
+  if(["g1","f1","s1"].includes(lv.id))return true;
+  if(lv.boss)return bossMissing(lv).length===0;
+  if(lv.id==="m1")return (save.stars.g4||0)>=NEED&&(save.stars.f4||0)>=NEED;
+  const prev=ALL[ALL.findIndex(l=>l.id===lv.id)-1];
+  return (save.stars[prev.id]||0)>=(prev.boss?1:NEED);
+}
+function renderMap(){
+  $("hello").textContent=`${me()} Hej ${save.name||""}!`;
+  $("totalStars").textContent=totalStars();$("totalPoints").textContent=save.points;
+  $("worlds").innerHTML=WORLDS.map(w=>`<div class="world"><h2>${w.name}</h2><div class="levels">${w.levels.map((lv,i)=>{
+    const st=save.stars[lv.id]||0,open=unlocked(lv);
+    const lock=lv.boss?`Lås upp: ⭐⭐ på de ${bossPrereqs(lv).length} nivåerna innan (${bossPrereqs(lv).length-bossMissing(lv).length} av ${bossPrereqs(lv).length} klara)`
+      :lv.id==="m1"?"Lås upp: ⭐⭐ på ”Upp till C” och ”Ner till C”"
+      :ALL[ALL.findIndex(l=>l.id===lv.id)-1]?.boss?"Lås upp: besegra bossen":"Lås upp: ⭐⭐ på nivån innan";
+    return `<button class="lvl${lv.boss?" bossLvl":""}${lv.rep?" repLvl":""}${open?"":" locked"}" data-id="${lv.id}">
+      <span class="num" style="background:${lv.boss?"#dc2626":lv.rep?"#16a34a":w.color}">Nivå ${i+1}${lv.boss?" · BOSS":lv.rep?" · REPETITION":""}</span>
+      <span class="name">${lv.name}</span><span class="desc">${lv.desc}</span>
+      ${open?"":`<span class="desc" style="color:#c2410c;font-weight:700">${lock}</span>`}
+      <span class="stars">${"⭐".repeat(st)}<span style="opacity:.2">${"⭐".repeat(3-st)}</span></span></button>`}).join("")}</div></div>`).join("");
+  const n=stickersFor(totalStars());
+  $("stickers").innerHTML=STICKERS.map((s,i)=>`<span class="${i<n?"":"no"}">${s}</span>`).join("");
+}
+$("worlds").addEventListener("click",e=>{
+  const b=e.target.closest(".lvl");if(!b)return;const lv=ALL.find(l=>l.id===b.dataset.id);
+  if(!unlocked(lv)){b.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:300});return}
+  startLevel(lv);
+});
+
+/* ---------- Notsystem ---------- */
+// g = geometri {sp: avstånd mellan linjerna, bottom: nedersta linjens y, x1, x2}
+const BOTTOM_DIA={treble:dia(parse("E4")),bass:dia(parse("G2"))};
+const FONT="Noto Music, Segoe UI Symbol, serif";
+const INK="#1e1b4b";
+function staffLines(clef,g){
+  let s="";
+  for(let k=0;k<5;k++){const y=g.bottom-k*g.sp;s+=`<line x1="${g.x1}" x2="${g.x2}" y1="${y}" y2="${y}" stroke="${INK}" stroke-width="${g.sp/8}"/>`}
+  s+=`<line x1="${g.x1}" x2="${g.x1}" y1="${g.bottom-4*g.sp}" y2="${g.bottom}" stroke="${INK}" stroke-width="${g.sp/8}"/>`;
+  s+=`<text x="${g.x1+g.sp*.6}" y="${g.bottom-g.sp}" font-family="${FONT}" font-size="${g.sp*(clef==="treble"?4.6:4.2)}" fill="${INK}">${clef==="treble"?"𝄞":"𝄢"}</text>`;
+  return s;
+}
+const yAt=(g,off)=>g.bottom-off*g.sp/2;   // off: steg från nedersta linjen (0 = linje 1, 1 = första mellanrummet …)
+// En not: huvud (fyllt/tomt/hel), skaft, flaggor, punkt. off = höjd i notsystemet.
+function noteGlyph(g,x,off,o={},col=INK){
+  const u=g.sp,y=yAt(g,off),lw=u/6.4;let n="";
+  for(let k=-2;k>=off;k-=2)n+=`<line x1="${x-u*1.15}" x2="${x+u*1.15}" y1="${yAt(g,k)}" y2="${yAt(g,k)}" stroke="${INK}" stroke-width="${lw}"/>`;
+  for(let k=10;k<=off;k+=2)n+=`<line x1="${x-u*1.15}" x2="${x+u*1.15}" y1="${yAt(g,k)}" y2="${yAt(g,k)}" stroke="${INK}" stroke-width="${lw}"/>`;
+  const whole=o.v===4,hollow=o.v>=2,rx=whole?u*.72:u*.66,ry=u*.48;
+  if(hollow)n+=`<ellipse cx="${x}" cy="${y}" rx="${rx-u*.08}" ry="${ry-u*.08}" transform="rotate(${whole?-10:-20} ${x} ${y})" fill="none" stroke="${col}" stroke-width="${whole?u*.24:u*.18}"/>`;
+  else n+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-20 ${x} ${y})" fill="${col}"/>`;
+  if(!whole){
+    const up=off<4,sx=up?x+rx-lw/2:x-rx+lw/2,top=up?y-3.5*u:y+3.5*u;
+    n+=`<line x1="${sx}" x2="${sx}" y1="${y}" y2="${top}" stroke="${col}" stroke-width="${lw}"/>`;
+    for(let k=0;k<(o.flags||0);k++){const fy=top+(up?1:-1)*k*u*.85,d=up?1:-1;
+      n+=`<path d="M${sx} ${fy} c${u*.1} ${d*u*.9} ${u*1.25} ${d*u*1.1} ${u*.8} ${d*u*2.5}" fill="none" stroke="${col}" stroke-width="${u*.24}" stroke-linecap="round"/>`}
+  }
+  if(o.dot)n+=`<circle cx="${x+u*1.15}" cy="${off%2?y:y-u/2}" r="${u*.2}" fill="${col}"/>`;
+  return n;
+}
+// Två åttondelar med balk
+function beamPair(g,x,off,col){
+  const u=g.sp,x1=x-u*1.4,x2=x+u*1.4,y=yAt(g,off),rx=u*.66,lw=u/6.4,top=y-3.5*u;
+  let n="";
+  [x1,x2].forEach(xx=>{n+=`<ellipse cx="${xx}" cy="${y}" rx="${rx}" ry="${u*.48}" transform="rotate(-20 ${xx} ${y})" fill="${col}"/>`;
+    n+=`<line x1="${xx+rx-lw/2}" x2="${xx+rx-lw/2}" y1="${y}" y2="${top}" stroke="${col}" stroke-width="${lw}"/>`});
+  n+=`<rect x="${x1+rx-lw}" y="${top}" width="${x2-x1+lw}" height="${u*.45}" fill="${col}"/>`;
+  return n;
+}
+// Pauser
+function rest(g,x,v,col){
+  const u=g.sp,mid=yAt(g,4);
+  if(v===4)return `<rect x="${x-u*.65}" y="${yAt(g,6)}" width="${u*1.3}" height="${u*.5}" fill="${col}"/>`;
+  if(v===2)return `<rect x="${x-u*.65}" y="${mid-u*.5}" width="${u*1.3}" height="${u*.5}" fill="${col}"/>`;
+  if(v===1)return `<path d="M${x-u*.35} ${mid-u*1.5} L${x+u*.3} ${mid-u*.7} L${x-u*.25} ${mid} L${x+u*.35} ${mid+u*.7} Q${x-u*.55} ${mid+u*.45} ${x-u*.05} ${mid+u*1.45}" fill="none" stroke="${col}" stroke-width="${u*.3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return `<circle cx="${x-u*.3}" cy="${mid-u*.55}" r="${u*.3}" fill="${col}"/><path d="M${x-u*.45} ${mid-u*.35} Q${x} ${mid-u*.1} ${x+u*.45} ${mid-u*.8} L${x-u*.1} ${mid+u*1.3}" fill="none" stroke="${col}" stroke-width="${u*.18}" stroke-linecap="round"/>`;
+}
+// Förtecken: kind = "#", "b" eller "n", centrerat på (x,y)
+function accidental(g,x,y,kind,col){
+  const u=g.sp,sw=u*.13;
+  if(kind==="#")return `<line x1="${x-u*.22}" x2="${x-u*.22}" y1="${y-u*1.1}" y2="${y+u*1.25}" stroke="${col}" stroke-width="${sw}"/><line x1="${x+u*.22}" x2="${x+u*.22}" y1="${y-u*1.25}" y2="${y+u*1.1}" stroke="${col}" stroke-width="${sw}"/>
+    <line x1="${x-u*.55}" x2="${x+u*.55}" y1="${y-u*.25}" y2="${y-u*.55}" stroke="${col}" stroke-width="${u*.26}"/><line x1="${x-u*.55}" x2="${x+u*.55}" y1="${y+u*.55}" y2="${y+u*.25}" stroke="${col}" stroke-width="${u*.26}"/>`;
+  if(kind==="b")return `<line x1="${x-u*.3}" x2="${x-u*.3}" y1="${y-u*1.9}" y2="${y+u*.55}" stroke="${col}" stroke-width="${sw}"/><path d="M${x-u*.3} ${y-u*.1} C${x+u*.15} ${y-u*.6} ${x+u*.7} ${y-u*.4} ${x+u*.35} ${y+u*.05} L${x-u*.3} ${y+u*.55}" fill="none" stroke="${col}" stroke-width="${u*.2}" stroke-linejoin="round"/>`;
+  return `<line x1="${x-u*.3}" x2="${x-u*.3}" y1="${y-u*1.3}" y2="${y+u*.55}" stroke="${col}" stroke-width="${sw}"/><line x1="${x+u*.3}" x2="${x+u*.3}" y1="${y-u*.55}" y2="${y+u*1.3}" stroke="${col}" stroke-width="${sw}"/>
+    <line x1="${x-u*.3}" x2="${x+u*.3}" y1="${y-u*.25}" y2="${y-u*.5}" stroke="${col}" stroke-width="${u*.26}"/><line x1="${x-u*.3}" x2="${x+u*.3}" y1="${y+u*.5}" y2="${y+u*.25}" stroke="${col}" stroke-width="${u*.26}"/>`;
+}
+const accNote=(g,x,off,kind,col)=>accidental(g,x-g.sp*1.7,yAt(g,off),kind,col)+noteGlyph(g,x,off,{v:1},col);
+const dyn=(g,x,txt,col)=>noteGlyph(g,x,3,{v:1},col)+`<text x="${x}" y="${g.bottom+g.sp*2.6}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="${g.sp*2.6}" fill="${col}">${txt}</text>`;
+const timeSig=(g,x,n,col)=>[[n,3],[4,1]].map(([d,k])=>`<text x="${x}" y="${g.bottom-k*g.sp}" dominant-baseline="central" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${g.sp*2.5}" fill="${col}">${d}</text>`).join("");
+const vline=(g,x,w,col)=>`<rect x="${x-w/2}" y="${g.bottom-4*g.sp}" width="${w}" height="${4*g.sp}" fill="${col}"/>`;
+function fermata(g,x,col){
+  const u=g.sp,cy=yAt(g,10.5);
+  return noteGlyph(g,x,3,{v:4},col)+`<path d="M${x-u*1.1} ${cy} A${u*1.1} ${u*1.1} 0 0 1 ${x+u*1.1} ${cy}" fill="none" stroke="${col}" stroke-width="${u*.24}"/><circle cx="${x}" cy="${cy-u*.3}" r="${u*.22}" fill="${col}"/>`;
+}
+
+/* ---------- Katalog över tecken ---------- */
+// name: knappens text, beats: längd i slag, cat: grupp för felsvar, hint: Noto-ugglans tips, draw, play
+const SYM={
+  hel:{name:"helnot",beats:4,cat:"note",draw:(g,x,c)=>noteGlyph(g,x,3,{v:4},c),hint:"En <b>helnot</b> är ett tomt huvud <b>utan skaft</b>. Den är lång: <b>4 slag</b> – räkna 1, 2, 3, 4!"},
+  halv:{name:"halvnot",beats:2,cat:"note",draw:(g,x,c)=>noteGlyph(g,x,3,{v:2},c),hint:"En <b>halvnot</b> är ett tomt huvud <b>med skaft</b>. Den är <b>2 slag</b> lång."},
+  fj:{name:"fjärdedels"+SH+"not",beats:1,cat:"note",draw:(g,x,c)=>noteGlyph(g,x,3,{v:1},c),hint:"En <b>fjärdedelsnot</b> har ett <b>fyllt</b> huvud och skaft, men ingen flagga. Den är <b>1 slag</b>."},
+  att:{name:"åttondels"+SH+"not",beats:.5,cat:"note",draw:(g,x,c)=>noteGlyph(g,x,3,{v:.5,flags:1},c),hint:"En <b>åttondelsnot</b> har <b>en flagga</b> på skaftet. Den är bara <b>½ slag</b> – två åttondelar blir ett slag."},
+  att2:{name:"två åttondelar",beats:1,cat:"note",draw:(g,x,c)=>beamPair(g,x,3,c),hint:"<b>Två åttondelar</b> sitter ihop med en <b>balk</b>. Tillsammans är de <b>1 slag</b> – säg ”ti-ti”!",play:()=>rhythm([.5,.5])},
+  sext:{name:"sextondels"+SH+"not",beats:.25,cat:"note",draw:(g,x,c)=>noteGlyph(g,x,3,{v:.25,flags:2},c),hint:"En <b>sextondelsnot</b> har <b>två flaggor</b>. Den är supersnabb: bara ¼ slag!"},
+  hp:{name:"helpaus",beats:4,cat:"rest",draw:(g,x,c)=>rest(g,x,4,c),hint:"<b>Helpausen</b> är tung och <b>hänger under</b> linjen. Var tyst i <b>4 slag</b>.",play:()=>ticks(4)},
+  halvp:{name:"halvpaus",beats:2,cat:"rest",draw:(g,x,c)=>rest(g,x,2,c),hint:"<b>Halvpausen</b> är lätt och <b>sitter ovanpå</b> linjen, som en hatt 🎩. Var tyst i <b>2 slag</b>.",play:()=>ticks(2)},
+  fjp:{name:"fjärdedels"+SH+"paus",beats:1,cat:"rest",draw:(g,x,c)=>rest(g,x,1,c),hint:"<b>Fjärdedelspausen</b> ser ut som en <b>blixt</b> ⚡. Var tyst i <b>1 slag</b>.",play:()=>ticks(1)},
+  attp:{name:"åttondels"+SH+"paus",beats:.5,cat:"rest",draw:(g,x,c)=>rest(g,x,.5,c),hint:"<b>Åttondelspausen</b> ser ut som en <b>7:a med en prick</b>. Var tyst i ½ slag.",play:()=>ticks(1)},
+  phalv:{name:"punkterad halvnot",beats:3,cat:"note",draw:(g,x,c)=>noteGlyph(g,x,3,{v:2,dot:1},c),hint:"<b>Pricken</b> gör noten <b>hälften så lång till</b>. En halvnot är 2 slag, plus hälften (1) = <b>3 slag</b>."},
+  pfj:{name:"punkterad fjärdedel",beats:1.5,cat:"note",draw:(g,x,c)=>noteGlyph(g,x,3,{v:1,dot:1},c),hint:"<b>Pricken</b> gör noten hälften så lång till. En fjärdedel är 1 slag, plus hälften (½) = <b>1½ slag</b>."},
+  kors:{name:"kors"+SH+"förtecken",cat:"acc",draw:(g,x,c)=>accNote(g,x,1,"#",c),hint:"<b>Korset ♯</b> ser ut som en <b>#-brädgård</b>. Det <b>höjer</b> noten ett halvt steg – till den svarta tangenten till höger.",play:()=>playMidi(66)},
+  bf:{name:"b-förtecken",cat:"acc",draw:(g,x,c)=>accNote(g,x,4,"b",c),hint:"<b>b-förtecknet ♭</b> ser ut som ett litet <b>b</b>. Det <b>sänker</b> noten ett halvt steg – till tangenten till vänster.",play:()=>playMidi(70)},
+  ater:{name:"återställ"+SH+"nings"+SH+"tecken",cat:"acc",draw:(g,x,c)=>accNote(g,x,1,"n",c),hint:"<b>Återställningstecknet ♮</b> tar bort korset eller b:et. Noten blir <b>vanlig igen</b>.",play:()=>playMidi(65)},
+  fis:{name:"Fiss",cat:"accnote",draw:(g,x,c)=>accNote(g,x,1,"#",c),play:()=>playMidi(66),hint:"Ett <b>kors ♯</b> lägger till <b>-iss</b> på namnet. Noten är ett F – så den heter <b>Fiss</b>."},
+  cis:{name:"Ciss",cat:"accnote",draw:(g,x,c)=>accNote(g,x,5,"#",c),play:()=>playMidi(73),hint:"Ett <b>kors ♯</b> lägger till <b>-iss</b>. Noten är ett C – så den heter <b>Ciss</b>."},
+  gis:{name:"Giss",cat:"accnote",draw:(g,x,c)=>accNote(g,x,2,"#",c),play:()=>playMidi(68),hint:"Ett <b>kors ♯</b> lägger till <b>-iss</b>. Noten är ett G – så den heter <b>Giss</b>."},
+  bnot:{name:"B",cat:"accnote",draw:(g,x,c)=>accNote(g,x,4,"b",c),play:()=>playMidi(70),hint:"Ett <b>b ♭</b> lägger oftast till <b>-ess</b>. Men H är speciell: H med ett b heter bara <b>B</b>!"},
+  ess:{name:"Ess",cat:"accnote",draw:(g,x,c)=>accNote(g,x,0,"b",c),play:()=>playMidi(63),hint:"Ett <b>b ♭</b> lägger till <b>-ess</b>. Noten är ett E – E + ess blir <b>Ess</b>."},
+  ass:{name:"Ass",cat:"accnote",draw:(g,x,c)=>accNote(g,x,3,"b",c),play:()=>playMidi(68),hint:"Ett <b>b ♭</b> lägger till <b>-ess</b>. Noten är ett A – A + ess blir <b>Ass</b>."},
+  pp:{name:"mycket svagt",cat:"dyn",draw:(g,x,c)=>dyn(g,x,"pp",c),play:()=>playMidi(69,1.2,.05),hint:"<b>pp</b> heter <i>pianissimo</i> och betyder <b>mycket svagt</b> – som en viskning 🤫"},
+  p:{name:"svagt",cat:"dyn",draw:(g,x,c)=>dyn(g,x,"p",c),play:()=>playMidi(69,1.2,.1),hint:"<b>p</b> heter <i>piano</i> och betyder <b>svagt</b>."},
+  f:{name:"starkt",cat:"dyn",draw:(g,x,c)=>dyn(g,x,"f",c),play:()=>playMidi(69,1.2,.32),hint:"<b>f</b> heter <i>forte</i> och betyder <b>starkt</b> 💪"},
+  ff:{name:"mycket starkt",cat:"dyn",draw:(g,x,c)=>dyn(g,x,"ff",c),play:()=>playMidi(69,1.2,.45),hint:"<b>ff</b> heter <i>fortissimo</i> och betyder <b>mycket starkt</b> – som ett lejon 🦁"},
+  t2:{name:"2/4-takt",beats:2,cat:"time",draw:(g,x,c)=>timeSig(g,g===GS?g.x1+g.sp*5.3:x,2,c),play:()=>ticks(2),hint:"Den <b>övre siffran</b> säger hur många slag det är i varje takt. Här: <b>2</b> – som en marsch, vänster-höger!"},
+  t3:{name:"3/4-takt",beats:3,cat:"time",draw:(g,x,c)=>timeSig(g,g===GS?g.x1+g.sp*5.3:x,3,c),play:()=>ticks(3),hint:"Den <b>övre siffran</b> säger hur många slag det är i varje takt. Här: <b>3</b> – som en vals, 1-2-3!"},
+  t4:{name:"4/4-takt",beats:4,cat:"time",draw:(g,x,c)=>timeSig(g,g===GS?g.x1+g.sp*5.3:x,4,c),play:()=>ticks(4),hint:"Den <b>övre siffran</b> säger hur många slag det är i varje takt. Här: <b>4</b> – den vanligaste takten."},
+  takt:{name:"taktstreck",cat:"sign",draw:(g,x,c)=>noteGlyph(g,x-g.sp*2.6,3,{v:2},INK)+vline(g,x,g.sp*.14,c)+noteGlyph(g,x+g.sp*2.4,3,{v:2},INK),hint:"<b>Taktstrecket</b> är ett tunt streck som delar musiken i <b>takter</b>, som rutor i ett serieblad."},
+  slut:{name:"slutstreck",cat:"sign",draw:(g,x,c)=>noteGlyph(g,x-g.sp*2.6,3,{v:4},INK)+vline(g,x,g.sp*.14,c)+vline(g,x+g.sp*.55,g.sp*.5,c),hint:"Ett <b>tunt och ett tjockt</b> streck betyder: här är låten <b>slut</b>! 🎉"},
+  repris:{name:"repristecken",cat:"sign",draw:(g,x,c)=>noteGlyph(g,x-g.sp*3,3,{v:4},INK)+[3,5].map(o=>`<circle cx="${x-g.sp*.65}" cy="${yAt(g,o)}" r="${g.sp*.22}" fill="${c}"/>`).join("")+vline(g,x,g.sp*.14,c)+vline(g,x+g.sp*.55,g.sp*.5,c),hint:"Ser du <b>två prickar</b> före strecken? Det är ett <b>repristecken</b>: spela en gång till! 🔁"},
+  fermat:{name:"fermat",cat:"sign",draw:(g,x,c)=>fermata(g,x,c),hint:"<b>Fermaten</b> ser ut som ett <b>öga</b> 👁️ ovanför noten. Håll tonen <b>extra länge</b>!",play:()=>playMidi(69,2.6)},
+};
+const BEAT_LABELS=["¼ slag","½ slag","1 slag","1½ slag","2 slag","3 slag","4 slag","6 slag"];
+const beatLabel=b=>({.25:"¼ slag",.5:"½ slag",1:"1 slag",1.5:"1½ slag",2:"2 slag",3:"3 slag",4:"4 slag"})[b];
+const NAME_ORDER=ALLSYM.map(k=>SYM[k].name);
+
+/* ---------- Frågor ---------- */
+// En fråga = {clef, draw(g,x,färg), right, opts, hint, play, ask}
+function noteHint(clef,note){
+  const off=dia(note)-BOTTOM_DIA[clef];
+  if(midi(note)===60)return "Det här är <b>mitten-C</b> – den har en egen liten hjälplinje mitt emellan klaverna!";
+  if(off>=0&&off<=8)return clef==="treble"
+    ?(off%2===0?"Noten sitter på en <b>linje</b>. Linjerna nerifrån: <b>E G H D F</b> – <i>En Glad Hund Dansar Fint</i> 🐕":"Noten sitter i ett <b>mellanrum</b>. Mellanrummen nerifrån: <b>F A C E</b> – <i>Fyra Apor Cyklar Ensamma</i> 🐒")
+    :(off%2===0?"Noten sitter på en <b>linje</b>. Linjerna nerifrån: <b>G H D F A</b> – <i>Glada Hundar Dricker Fanta Alltid</i> 🥤":"Noten sitter i ett <b>mellanrum</b>. Mellanrummen nerifrån: <b>A C E G</b> – <i>Alla Cyklar Eller Går</i> 🚲");
+  if(off<0)return `Noten hänger <b>under</b> notraderna. Räkna steg neråt från nedersta linjen: ${clef==="treble"?"E, D, C…":"G, F, E…"}`;
+  return `Noten sitter <b>ovanför</b> notraderna. Räkna steg uppåt från översta linjen: ${clef==="treble"?"F, G, A…":"A, H, C…"}`;
+}
+// Fyra svar: rätt + andra svar från nivån först, sedan övriga ur samma grupp, sedan resten
+function fourOpts(right,near,rest,order){
+  const a=shuffle([...new Set(near)].filter(v=>v&&v!==right)),b=shuffle([...new Set(rest)].filter(v=>v&&v!==right&&!a.includes(v)));
+  return [right,...[...a,...b].slice(0,3)].sort((x,y)=>order.indexOf(x)-order.indexOf(y));
+}
+function makeQuiz(lv){
+  if(lv.items){
+    let prev=null;
+    return ()=>{
+      let k;do k=pick(lv.items);while(k===prev&&lv.items.length>1);prev=k;
+      const s=SYM[k];
+      if(lv.quiz==="beats"||(lv.quiz==="mix"&&s.beats!=null&&Math.random()<.45)){
+        const right=beatLabel(s.beats),near=lv.items.filter(i=>SYM[i].beats!=null).map(i=>beatLabel(SYM[i].beats)),rest=lv.labels||BEAT_LABELS.filter(l=>l!=="¼ slag"&&l!=="6 slag");
+        return {clef:"treble",key:k,draw:s.draw,right,opts:fourOpts(right,near,rest,BEAT_LABELS),hint:s.hint,ask:lv.ask||(s.cat==="time"?"Hur många slag per takt?":"Hur många slag?"),
+          play:s.play||(()=>rhythm([s.beats]))};
+      }
+      const near=lv.items.map(i=>SYM[i].name),same=ALLSYM.filter(i=>SYM[i].cat===s.cat).map(i=>SYM[i].name);
+      const extra=s.cat==="accnote"?["F","H","Diss","Dess"]:NAME_ORDER;
+      return {clef:"treble",key:k,draw:s.draw,right:s.name,opts:fourOpts(s.name,near,[...same,...(same.length<4?extra:[])],[...NAME_ORDER,"F","H","Diss","Dess"]),
+        hint:s.hint,ask:lv.ask||(s.cat==="accnote"?"Vad heter noten?":"Vad heter tecknet?"),play:s.play||(()=>rhythm([s.beats]))};
+    };
+  }
+  const pool=[];
+  if(lv.notes)lv.notes.forEach(s=>pool.push({clef:lv.clef,note:parse(s)}));
+  else (lv.parts||[[lv.clef,lv.lo,lv.hi]]).forEach(([clef,a,b])=>{for(let d=dia(parse(a));d<=dia(parse(b));d++)pool.push({clef,note:fromDia(d)})});
+  const letters=pool.map(p=>SV[p.note.i]);let prev=null;
+  return ()=>{
+    let c;do c=pick(pool);while(prev&&pool.length>1&&c.clef===prev.clef&&dia(c.note)===dia(prev.note));prev=c;
+    const off=dia(c.note)-BOTTOM_DIA[c.clef],right=SV[c.note.i];
+    return {clef:c.clef,key:c.clef+dia(c.note),draw:(g,x,col)=>noteGlyph(g,x,off,{v:1},col),right,opts:fourOpts(right,letters,SV.split(""),SV.split("")),
+      hint:noteHint(c.clef,c.note),ask:"Vilken not?",play:()=>playMidi(midi(c.note))};
+  };
+}
+// Skyddsnät: en fråga måste ha fyra olika svar där det rätta finns med, annars görs en ny
+function goodQ(next){
+  for(let k=0;k<30;k++){try{const q=next();if(q.opts.length===4&&new Set(q.opts).size===4&&q.opts.includes(q.right)&&q.opts.every(o=>typeof o==="string"))return q}catch(e){}}
+  return next();
+}
+function renderChoices(el,opts){
+  el.innerHTML=opts.map((t,n)=>`<button type="button" data-n="${n}" class="${plain(t).length>2?"word":""}" aria-label="${plain(t)}"><small>${n+1}</small>${t}</button>`).join("");
+}
+const btnFor=(el,label)=>[...el.children].find(b=>b.dataset.n!=null&&el.__opts[b.dataset.n]===label);
+
+/* ---------- Övningsnivåer ---------- */
+const GS={sp:16,bottom:178,x1:20,x2:385};
+const NOTE_X=250;
+let G=null;
+function startLevel(lv){
+  actx();
+  if(lv.boss)return startBoss(lv);
+  G={lv,next:makeQuiz(lv),total:lv.count||PER_ROUND,idx:0,mistakes:0,miss:0,streak:0,best:0,score:0,fast:0,q:null,busy:false,t0:0};
+  $("score").textContent=0;$("streak").innerHTML="&nbsp;";$("coachFace").textContent="🦉";
+  say(`${me()} Kör hårt, ${save.name||"kompis"}!`);
+  show("game");nextQ();
+}
+const say=t=>$("coachSays").textContent=t;
+function drawStaff(col=INK){
+  $("staff").innerHTML=staffLines(G.q.clef,GS)+`<g id="noteG" class="note-in" style="transform-box:fill-box">${G.q.draw(GS,NOTE_X,col)}</g>`;
+}
+function nextQ(){
+  G.q=goodQ(G.next);G.miss=0;G.busy=false;G.t0=performance.now();
+  drawStaff();$("ask").textContent=G.q.ask;
+  $("hint").classList.remove("show");
+  $("choices").__opts=G.q.opts;renderChoices($("choices"),G.q.opts);
+  $("progBar").style.width=(G.idx/G.total*100)+"%";
+}
+function answer(label,btn){
+  if(!G||G.busy)return;
+  if(label===G.q.right){
+    G.busy=true;
+    const secs=(performance.now()-G.t0)/1000,fast=secs<4&&G.miss===0;
+    G.streak=G.miss===0?G.streak+1:0;G.best=Math.max(G.best,G.streak);
+    const pts=G.miss===0?10+(fast?5:0)+Math.min(G.streak,10):3;
+    if(fast)G.fast++;G.score+=pts;$("score").textContent=G.score;
+    btn.classList.add("good");G.q.play();setTimeout(sndGood,150);
+    const bn=$("bigName");bn.textContent=plain(label);bn.classList.toggle("long",plain(label).length>3);bn.classList.remove("show");void bn.offsetWidth;bn.classList.add("show");
+    $("noteG").innerHTML=G.q.draw(GS,NOTE_X,"#16a34a");
+    $("coachFace").textContent=G.streak>=5?"🤩":"🦉";
+    say(STREAK_MSG[G.streak]||(fast?pick(["Supersnabbt! ⚡","Blixtsnabb! ⚡"]):pick(PRAISE))+` (+${pts})`);
+    if(G.miss>0||G.lv.items)$("hint").innerHTML=G.q.hint,$("hint").classList.add("show");
+    const st=$("streak");st.textContent=G.streak>=2?`🔥 ${G.streak} i rad`:" ";st.classList.remove("hot");void st.offsetWidth;if(G.streak>=2)st.classList.add("hot");
+    G.idx++;$("progBar").style.width=(G.idx/G.total*100)+"%";
+    const g=G;setTimeout(()=>{if(G===g)(G.idx>=G.total?finish():nextQ())},G.lv.items?1700:1000);
+  }else{
+    if(btn.classList.contains("used"))return;
+    G.mistakes++;G.miss++;G.streak=0;$("streak").innerHTML="&nbsp;";
+    btn.classList.add("bad","used");setTimeout(()=>btn.classList.remove("bad"),400);
+    sndBad();
+    const n=$("noteG");n.classList.remove("note-in","note-bad");void n.getBoundingClientRect();n.classList.add("note-bad");
+    $("coachFace").textContent="🤔";say(pick(OOPS));
+    let h=G.q.hint;
+    if(G.miss>=2){h+=`<br>Rätt svar är <b style="font-size:1.3em">${plain(G.q.right)}</b> – tryck på den lysande knappen!`;const b=btnFor($("choices"),G.q.right);if(b)b.classList.add("glow")}
+    $("hint").innerHTML=h;$("hint").classList.add("show");
+  }
+}
+$("choices").addEventListener("click",e=>{const b=e.target.closest("button");if(b)answer($("choices").__opts[b.dataset.n],b)});
+function finish(){
+  const m=G.mistakes,stars=m<=1?3:m<=3?2:1;
+  showResult({lv:G.lv,stars,score:G.score,
+    title:stars===3?`Fantastiskt, ${save.name}!`:stars===2?"Riktigt bra jobbat!":"Bra kämpat! Övning ger färdighet 💪",
+    stats:`<div class="stat"><small>Poäng</small>🏆 ${G.score}</div><div class="stat"><small>Längsta svit</small>🔥 ${G.best}</div>
+      <div class="stat"><small>Blixtsnabba</small>⚡ ${G.fast}</div><div class="stat"><small>Felklick</small>${m===0?"0 😎":m}</div>`});
+  G=null;
+}
+
+/* ---------- Resultat ---------- */
+function showResult({lv,stars,score,title,stats,face}){
+  const before=totalStars();
+  if(stars>(save.stars[lv.id]||0))save.stars[lv.id]=stars;
+  save.points+=score;persist();
+  const after=totalStars();
+  if(stars>0){sndWin();confetti(stars===3?140:70)}
+  $("resFace").textContent=face||(stars===3?"🤩":stars===2?"😄":"🙂");
+  $("resTitle").textContent=title;
+  const ss=[...$("resStars").children];ss.forEach(s=>s.classList.remove("on"));
+  ss.slice(0,stars).forEach((s,i)=>setTimeout(()=>{s.classList.add("on");tone(mfreq(76+i*4),.4,.15,"sine")},400+i*350));
+  $("resStats").innerHTML=stats;
+  const ns=$("newSticker");ns.classList.remove("show");
+  if(stickersFor(after)>stickersFor(before)){ns.innerHTML=`Nytt klistermärke: <span style="font-size:2rem">${STICKERS.slice(stickersFor(before),stickersFor(after)).join(" ")}</span>`;ns.classList.add("show")}
+  const nxt=ALL[ALL.findIndex(l=>l.id===lv.id)+1];
+  const sameWorld=nxt&&worldOf(nxt)===worldOf(lv);
+  $("nextBtn").style.display=stars>0&&sameWorld&&unlocked(nxt)?"":"none";
+  if(stars>0&&!lv.boss&&(save.stars[lv.id]||0)<NEED&&sameWorld&&!unlocked(nxt)&&!nxt.boss)$("resTitle").textContent="Bra kämpat! Spela en gång till – med två stjärnor öppnas nästa nivå 💪";
+  const ri=$("resInfo");ri.textContent="";
+  const boss=nextBoss(lv);
+  if(boss&&!lv.boss){
+    const miss=bossMissing(boss);
+    if(miss.length)ri.textContent=`${BOSSES[boss.boss].emoji} Bossen väntar! Få ⭐⭐ på nivåerna innan för att möta den – ${miss.length===1?"bara 1 nivå kvar":`${miss.length} nivåer kvar`}.`;
+    else if(!save.stars[boss.id])ri.textContent=`${BOSSES[boss.boss].emoji} Bossen är upplåst – vågar du möta den?`;
+  }
+  if(lv.boss&&stars>0&&sameWorld)ri.textContent="🔓 Du besegrade bossen – nya lektioner är upplåsta!";
+  $("nextBtn").onclick=()=>startLevel(nxt);$("againBtn").onclick=()=>startLevel(lv);
+  show("result");
+}
+$("quitBtn").onclick=()=>{G=null;renderMap();show("map")};
+$("mapBtn").onclick=()=>{renderMap();show("map")};
+
+/* ---------- Boss: tecknen glider fram över notraderna ---------- */
+const BOSSES={
+  pip:{name:"Musen Pip",emoji:"🐭",
+    story:"Lilla Musen Pip har knyckt noterna C, D, E, F och G och rullar iväg dem mot dig som ostbitar! Säg vad noten heter innan den hinner fram.",
+    taunt:["Pip pip! Vilken är det här?","Mina ostnoter!","Pip! Hinner du?"],
+    hurt:["Pip! Hur visste du?!","Åh nej, min ostnot!","Pip pip… du är bra!"],
+    laugh:["Pip-hihi! Fel!","Pip! Lurad!"],
+    win:"Musen Pip lämnar tillbaka noterna – och delar med sig av osten! 🧀",lose:"Musen Pip pilade iväg den här gången… Försök igen!"},
+  klo:{name:"Krabban Klo",emoji:"🦀",
+    story:"Krabban Klo har nypt åt sig basnoterna runt mitten-C och skickar dem sidledes mot dig! Säg vad noten heter innan den hinner fram.",
+    taunt:["Knipp knapp! Fånga den!","Mina klor är snabba!","Sidledes, sidledes!"],
+    hurt:["Aj, mina klor!","Knipp! Den var rätt!","Hmm, du kan ju basnoterna!"],
+    laugh:["Knipp-ha-ha! Fel!","Klick klick! Lurad!"],
+    win:"Krabban Klo släpper taget om alla basnoter! 🎉",lose:"Krabban Klo höll i noterna den här gången… Försök igen!"},
+  notta:{name:"Ekorren Nötta",emoji:"🐿️",
+    story:"Ekorren Nötta har gömt notvärden och pauser i sitt bo och kastar dem som nötter! Ibland frågar hon vad tecknet heter, ibland hur många slag det är.",
+    taunt:["Nöt-attack!","Hur lång är den här då?","Prassel prassel!"],
+    hurt:["Mina nötter!","Oj, du kan räkna slag!","Prassel… den var rätt!"],
+    laugh:["Hihi! Fel nöt!","Prassel-ha-ha!"],
+    win:"Ekorren Nötta ger tillbaka alla notvärden – och en nöt! 🌰",lose:"Ekorren Nötta klättrade iväg den här gången… Försök igen!"},
+  polly:{name:"Papegojan Polly",emoji:"🦜",
+    story:"Papegojan Polly härmar allt hon hör: punkterade noter, pauser och förtecken! Säg vad tecknet heter eller hur långt det är innan det hinner fram.",
+    taunt:["Polly vill ha en not!","Kraaa! Vad heter den?","Härma mig om du kan!"],
+    hurt:["Kraaa! Rätt, rätt!","Polly blev lurad!","Duktig, duktig!"],
+    laugh:["Kraaa-ha-ha! Fel!","Fel, fel, fel!"],
+    win:"Papegojan Polly härmar ditt svar: ”Du vann! Du vann!” 🎉",lose:"Papegojan Polly flög iväg den här gången… Försök igen!"},
+  dunder:{name:"Draken Dunder",emoji:"🐉",
+    story:"Draken Dunder spelar ALLTID fortissimo så att träden skakar! Visa att du kan förtecken, starkt och svagt, taktarter och de andra tecknen.",
+    taunt:["DUNDER! Mycket starkt!","Vad heter DEN här?!","Jag spelar bara ff!"],
+    hurt:["Aj! Det var rätt!","Oj… kanske jag ska spela pianissimo?","Grrr… du kan alla tecken!"],
+    laugh:["HA HA! Fel!","DUNDER-fel!"],
+    win:"Draken Dunder lovar att ibland spela svagt – pianissimo! 🤫",lose:"Draken Dunder vann den här gången… Försök igen!"},
+  kroko:{name:"Krokodilen Kroko",emoji:"🐊",
+    story:"Mästarbossen! Krokodilen Kroko blandar noter i G-klaven och F-klaven. Titta noga på klaven innan du svarar!",
+    taunt:["Snapp! Vilken klav är det?","Jag tar båda händerna!","Snapp snapp!"],
+    hurt:["Snapp! Den var rätt!","Aj, mina tänder!","Du är en riktig notmästare!"],
+    laugh:["Snapp-ha-ha! Fel!","Titta på klaven! Haha!"],
+    win:"Krokodilen Kroko bugar för en riktig notmästare! 👑",lose:"Krokodilen Kroko vann den här gången… Försök igen!"},
+  rufus:{name:"Räven Rufus",emoji:"🦊",
+    story:"Räven Rufus har lagt beslag på G-klavens noter och skickar dem en i taget rakt mot dig! Säg vad noten heter innan den hinner fram, så studsar den tillbaka till räven.",
+    taunt:["Hihi, den här kan du inte!","Mina noter! Mina!","Snabbare och snabbare!","Vilken är det här då?"],
+    hurt:["Aj! Hur visste du det?!","Nej, inte den!","Grrr! Du är ju bra!","Okej, okej…"],
+    laugh:["Haha! Fel!","Hihi, den var inte rätt!","Ha! Lurad!"],
+    win:"Räven Rufus ger upp och lämnar tillbaka alla noter! 🎉",lose:"Räven Rufus vann den här gången… Men nästa gång tar du honom!"},
+  sigge:{name:"Sälen Sigge",emoji:"🦭",
+    story:"Sälen Sigge jonglerar med basnoterna och puttar iväg dem mot dig! Säg vad noten heter innan den hinner fram, så studsar den tillbaka till sälen.",
+    taunt:["Ar ar ar! Fånga den här!","Djupa noter, hopp hopp!","Jag är jonglerkungen!","Hinner du, hinner du?"],
+    hurt:["Ar! Den var rätt!","Plask! Du kan ju allt!","Nej, min fina not!","Hmm, du är duktig…"],
+    laugh:["Ar ar! Fel!","Hihi, plask!","Ha! Lurad!"],
+    win:"Sälen Sigge bugar och ger tillbaka alla basnoter! 🎉",lose:"Sälen Sigge vann den här gången… Men nästa gång tar du honom!"},
+  blacka:{name:"Bläckfisken Bläcka",emoji:"🐙",
+    story:"Bläckfisken Bläcka har åtta armar och sprutar musiktecken åt alla håll! Säg vad tecknet heter innan det hinner fram, så sprutar det tillbaka på Bläcka.",
+    taunt:["Blubb! Vad heter den här?","Åtta armar, massor av tecken!","Bläck-attack!","Den här är knepig, blubb blubb!"],
+    hurt:["Blubb! Hur visste du?!","Aj, mitt bläck!","Nej, inte den!","Du kan ju alla tecken!"],
+    laugh:["Blubb-ha-ha! Fel!","Hihi, bläckplump!","Ha! Lurad!"],
+    win:"Bläckfisken Bläcka viftar med alla åtta armarna och ger upp! 🎉",lose:"Bläckfisken Bläcka vann den här gången… Men nästa gång tar du henne!"},
+};
+const BOSS_HP=8,HEARTS=4;
+// Scenen blir smalare på mobilen så att tecknen inte blir för små
+let VW=900,BG={sp:26,bottom:240,x1:30,x2:740},START_X=700,END_X=200,AV_X=110,BOSS_X=820;
+function bossGeom(){
+  const narrow=$("bossSvg").getBoundingClientRect().width<600;
+  VW=narrow?600:900;BG={sp:26,bottom:240,x1:30,x2:VW-160};START_X=VW-190;END_X=narrow?180:200;AV_X=narrow?80:110;BOSS_X=VW-75;
+  $("bossSvg").setAttribute("viewBox",`0 0 ${VW} 380`);
+}
+addEventListener("resize",()=>{if(B&&$("boss").classList.contains("active")){bossGeom();if(!B.running||B.busy)drawBoss()}});
+let B=null,raf=0,sayT=0;
+function startBoss(lv){
+  cancelAnimationFrame(raf);
+  const boss=BOSSES[lv.boss];
+  B={lv,boss,next:makeQuiz(lv),hp:lv.hp||BOSS_HP,max:lv.hp||BOSS_HP,hearts:HEARTS,score:0,caught:0,streak:0,best:0,q:null,x:START_X,busy:true,running:false,fx:""};
+  $("bossName").textContent=`${boss.emoji} ${boss.name}`;
+  $("introFace").textContent=boss.emoji;$("introTitle").textContent=`Boss: ${boss.name}!`;$("introStory").textContent=boss.story;
+  $("bossIntro").style.display="";$("arena").classList.add("introOn");
+  bossHud();drawBoss();$("bossChoices").innerHTML="";
+  show("boss");bossGeom();drawBoss();$("bossGo").focus();
+  document.fonts&&document.fonts.load('40px "Noto Music"').then(()=>B&&drawBoss());
+}
+$("bossGo").onclick=()=>{if(!B||B.running)return;actx();$("bossIntro").style.display="none";$("arena").classList.remove("introOn");bossGeom();B.running=true;bossSay(pick(B.boss.taunt));bossNext()};
+function bossHud(){$("bossHp").style.width=(B.hp/B.max*100)+"%";$("hearts").textContent="❤️".repeat(B.hearts)+"🤍".repeat(HEARTS-B.hearts)}
+function bossSay(t){const e=$("bossSays");e.textContent=`${B.boss.emoji} ${t}`;e.classList.add("show");clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove("show"),2000)}
+function bossNext(){
+  B.q=goodQ(B.next);B.x=START_X;B.busy=false;B.fx="";
+  // Långsamt i början, snabbare när bossen tröttnar. Tecken får lite mer tid än notnamn.
+  B.dur=((B.lv.items?12:10)-5*(1-B.hp/B.max))*1000;B.t0=performance.now();
+  $("bossChoices").__opts=B.q.opts;renderChoices($("bossChoices"),B.q.opts);
+  bossLoop();
+}
+function bossLoop(){
+  cancelAnimationFrame(raf);
+  const b=B;let last=performance.now();
+  const step=now=>{
+    if(B!==b||b.busy||!b.running)return;
+    if(now-last>250)b.t0+=now-last;   // fliken var dold – klockan står still under tiden
+    last=now;
+    const p=Math.min(1,(now-b.t0)/b.dur);
+    b.x=START_X-p*(START_X-END_X);
+    drawBoss(p>.75?"#ef4444":INK);
+    if(p>=1)return bossAnswer(null);
+    raf=requestAnimationFrame(step);
+  };
+  raf=requestAnimationFrame(step);
+}
+function drawBoss(col=INK){
+  if(!B)return;
+  const hurt=B.hurtT&&performance.now()-B.hurtT<500;
+  let s=`<path d="M0 330 Q220 300 450 326 T900 316 V380 H0Z" fill="#86efac"/><path d="M0 356 Q260 336 520 356 T900 350 V380 H0Z" fill="#4ade80"/>`;
+  s+=staffLines(B.q?B.q.clef:(B.lv.clef||"treble"),BG);
+  if(B.q&&B.running&&B.lv.items)s+=`<text x="30" y="44" font-size="30" font-weight="800" fill="#5b21b6" font-family="Baloo 2, system-ui">${B.q.ask}</text>`;
+  s+=`<text x="${BOSS_X}" y="${130+(hurt?Math.sin(performance.now()/30)*6:0)}" font-size="96" text-anchor="middle" dominant-baseline="middle">${B.boss.emoji}</text>`;
+  if(hurt)s+=`<text x="${BOSS_X+40}" y="70" font-size="40" text-anchor="middle">💥</text>`;
+  s+=`<text x="${AV_X}" y="338" font-size="70" text-anchor="middle" dominant-baseline="middle">${me()}</text>`;
+  if(B.streak>=2)s+=`<text x="${AV_X}" y="282" font-size="22" font-weight="800" fill="#ea580c" text-anchor="middle" font-family="Baloo 2, system-ui">🔥 ${B.streak} i rad</text>`;
+  if(B.q&&B.running)s+=B.q.draw(BG,B.x,col);
+  s+=B.fx||"";
+  $("bossSvg").innerHTML=s;
+}
+function bossAnswer(label,btn){
+  if(!B||B.busy||!B.running)return;
+  B.busy=true;cancelAnimationFrame(raf);
+  const right=B.q.right,rb=btnFor($("bossChoices"),right);
+  if(label===right){
+    const p=(performance.now()-B.t0)/B.dur;
+    B.hp--;B.caught++;B.streak++;B.best=Math.max(B.best,B.streak);
+    const pts=20+Math.round((1-p)*10)+Math.min(B.streak,5);B.score+=pts;
+    rb.classList.add("good");B.q.play();setTimeout(sndGood,120);
+    bossHud();
+    // tecknet studsar tillbaka till bossen
+    const x0=B.x,t0=performance.now(),b=B;
+    const fly=now=>{
+      if(B!==b)return;const q=Math.min(1,(now-t0)/350);
+      b.x=x0+(BOSS_X-60-x0)*q;b.fx=`<text x="${b.x}" y="${170-Math.sin(q*Math.PI)*60}" font-size="30" text-anchor="middle" font-weight="800" fill="#16a34a" font-family="Baloo 2, system-ui">${plain(right)}! +${pts}</text>`;
+      drawBoss("#16a34a");
+      if(q<1){raf=requestAnimationFrame(fly);return}
+      b.hurtT=performance.now();b.q=null;b.fx="";
+      const shake=()=>{drawBoss();if(B===b&&performance.now()-b.hurtT<500)raf=requestAnimationFrame(shake)};shake();
+      if(b.hp<=0)return endBoss(true);
+      bossSay(b.hp===Math.floor(b.max/2)?"Grrr! Nu blir jag ARG! 😡":pick(b.boss.hurt));
+      setTimeout(()=>{if(B===b)bossNext()},650);
+    };
+    raf=requestAnimationFrame(fly);
+  }else{
+    B.hearts--;B.streak=0;sndBad();
+    if(btn)btn.classList.add("bad");if(rb)rb.classList.add("glow");
+    drawBoss("#ef4444");
+    bossSay(label==null?`Haha! Den hann fram – det var ${plain(right)}!`:`${pick(B.boss.laugh)} Det var ${plain(right)}.`);
+    bossHud();
+    const b=B;setTimeout(()=>{if(B!==b)return;b.hearts<=0?endBoss(false):bossNext()},1700);
+  }
+}
+$("bossChoices").addEventListener("click",e=>{const b=e.target.closest("button");if(b)bossAnswer($("bossChoices").__opts[b.dataset.n],b)});
+function endBoss(win){
+  const b=B;b.running=false;b.q=null;drawBoss();
+  bossSay(win?"NEEEJ! Du vann!":"Hihi! Jag vann!");
+  setTimeout(()=>{
+    if(B!==b)return;
+    const stars=!win?0:b.hearts>=4?3:b.hearts>=2?2:1,score=b.score+(win?100+b.hearts*20:0);
+    showResult({lv:b.lv,stars,score,face:win?"🏆":b.boss.emoji,title:win?b.boss.win:b.boss.lose,
+      stats:`<div class="stat"><small>Poäng</small>🏆 ${score}</div><div class="stat"><small>Rätt svar</small>🎯 ${b.caught}</div>
+        <div class="stat"><small>Längsta svit</small>🔥 ${b.best}</div><div class="stat"><small>Hjärtan kvar</small>${"❤️".repeat(b.hearts)||"0"}</div>`});
+    B=null;
+  },1300);
+}
+$("bossQuit").onclick=()=>{cancelAnimationFrame(raf);B=null;renderMap();show("map")};
+
+/* ---------- Tangentbord: 1–4 ---------- */
+document.addEventListener("keydown",e=>{
+  const n=+e.key;if(!(n>=1&&n<=4))return;
+  const box=$("game").classList.contains("active")?$("choices"):$("boss").classList.contains("active")?$("bossChoices"):null;
+  const b=box&&box.children[n-1];if(b)b.click();
+});
+
+/* ---------- Inställningar ---------- */
+$("settingsBtn").onclick=()=>{$("optSound").checked=save.settings.sound;$("settingsModal").classList.add("show")};
+$("closeSettings").onclick=()=>{save.settings.sound=$("optSound").checked;persist();$("settingsModal").classList.remove("show")};
+let armed=null;
+$("resetBtn").onclick=()=>{
+  const b=$("resetBtn");
+  if(!armed){b.textContent="Säker? Tryck igen!";b.style.background="#fecaca";armed=setTimeout(()=>{armed=null;b.textContent="Nollställ allt";b.style.background=""},4000);return}
+  clearTimeout(armed);armed=null;b.textContent="Nollställ allt";b.style.background="";
+  save={name:"",avatar:"",stars:{},points:0,settings:save.settings};persist();
+  $("settingsModal").classList.remove("show");openStart();
+};
+
+/* ---------- Kom igång ---------- */
+openStart();
+}
+
+/* ---------- PWA: installera och spela utan nät ---------- */
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>

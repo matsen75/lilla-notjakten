@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g id="owl">
+    <!-- notlinjer -->
+    <g stroke="#1e1b4b" stroke-opacity=".18" stroke-width="8">
+      <line x1="40" x2="472" y1="150" y2="150"/><line x1="40" x2="472" y1="190" y2="190"/>
+      <line x1="40" x2="472" y1="230" y2="230"/><line x1="40" x2="472" y1="270" y2="270"/>
+      <line x1="40" x2="472" y1="310" y2="310"/>
+    </g>
+    <!-- öron -->
+    <path d="M150 150 L168 78 L212 132Z" fill="#7c4a1e"/>
+    <path d="M362 150 L344 78 L300 132Z" fill="#7c4a1e"/>
+    <!-- kropp -->
+    <ellipse cx="256" cy="282" rx="132" ry="150" fill="#9a5f2c"/>
+    <ellipse cx="256" cy="330" rx="86" ry="96" fill="#f3d9b1"/>
+    <path d="M216 312 q10 12 20 0 M246 312 q10 12 20 0 M276 312 q10 12 20 0 M231 342 q10 12 20 0 M261 342 q10 12 20 0" fill="none" stroke="#c99a63" stroke-width="6" stroke-linecap="round"/>
+    <!-- ögon -->
+    <circle cx="204" cy="212" r="52" fill="#fff"/><circle cx="308" cy="212" r="52" fill="#fff"/>
+    <circle cx="210" cy="218" r="26" fill="#1e1b4b"/><circle cx="302" cy="218" r="26" fill="#1e1b4b"/>
+    <circle cx="218" cy="208" r="9" fill="#fff"/><circle cx="310" cy="208" r="9" fill="#fff"/>
+    <!-- näbb -->
+    <path d="M238 252 L274 252 L256 284Z" fill="#f97316"/>
+    <!-- fötter -->
+    <path d="M206 424 h20 M220 424 v-14 M286 424 h20 M292 424 v-14" stroke="#f97316" stroke-width="12" stroke-linecap="round"/>
+    <!-- not -->
+    <g fill="#f97316">
+      <ellipse cx="410" cy="378" rx="30" ry="22" transform="rotate(-20 410 378)"/>
+      <rect x="430" y="250" width="12" height="128" rx="5"/>
+      <path d="M436 250 q36 18 30 64 q-6 -28 -30 -34Z"/>
+    </g>
+  </g>
+</svg>
