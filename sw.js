@@ -1,7 +1,7 @@
 // Service worker: gör att spelet går att installera och spela utan nät.
 // Hämtar alltid senaste versionen när det finns nät, och använder sparad kopia annars.
 // Höj VERSION när filerna ändras.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `lilla-notjakten-${VERSION}`;
 const FILES = [
   './', './index.html', './manifest.webmanifest',
